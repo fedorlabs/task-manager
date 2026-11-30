@@ -16,7 +16,7 @@ class UserNormalizer implements NormalizerInterface, NormalizerAwareInterface
     /** @return array<string, mixed> */
     public function normalize(mixed $object, ?string $format = null, array $context = []): array
     {
-        /** @var User $object */
+        /* @var User $object */
         return [
             'id' => $object->getId(),
             'name' => $object->getName(),

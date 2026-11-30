@@ -17,10 +17,11 @@ class UpdateColumnRequest
     public static function fromArray(array $data): self
     {
         $dto = new self();
-        if (array_key_exists('title', $data)) {
+        if (\array_key_exists('title', $data)) {
             $dto->present['title'] = true;
             $dto->title = trim((string) $data['title']);
         }
+
         return $dto;
     }
 

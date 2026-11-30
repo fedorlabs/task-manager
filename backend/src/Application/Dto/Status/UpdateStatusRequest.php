@@ -17,10 +17,11 @@ class UpdateStatusRequest
     public static function fromArray(array $data): self
     {
         $dto = new self();
-        if (array_key_exists('name', $data)) {
+        if (\array_key_exists('name', $data)) {
             $dto->present['name'] = true;
             $dto->name = trim((string) $data['name']);
         }
+
         return $dto;
     }
 

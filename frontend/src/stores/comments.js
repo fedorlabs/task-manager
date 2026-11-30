@@ -31,9 +31,11 @@ export const useCommentsStore = defineStore("comments", {
     },
 
     async addComment(comment) {
-      const newComment = await commentsService.createComment(comment);
-      this.comments = [...this.comments, newComment];
-      return newComment;
+      return withLoading(this, async () => {
+        const newComment = await commentsService.createComment(comment);
+        this.comments = [...this.comments, newComment];
+        return newComment;
+      });
     },
   },
 });

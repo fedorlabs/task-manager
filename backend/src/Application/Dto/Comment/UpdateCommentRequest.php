@@ -14,9 +14,10 @@ class UpdateCommentRequest
     public static function fromArray(array $data): self
     {
         $dto = new self();
-        if (array_key_exists('text', $data)) {
+        if (\array_key_exists('text', $data)) {
             $dto->text = trim((string) $data['text']);
         }
+
         return $dto;
     }
 }

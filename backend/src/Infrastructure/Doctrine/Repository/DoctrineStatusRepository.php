@@ -7,7 +7,6 @@ namespace App\Infrastructure\Doctrine\Repository;
 use App\Domain\Entity\Status;
 use App\Domain\Repository\StatusRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use App\Infrastructure\Doctrine\Repository\RepositoryOrderTrait;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Status> */
@@ -46,7 +45,6 @@ class DoctrineStatusRepository extends ServiceEntityRepository implements Status
             ->getQuery()
             ->getResult();
     }
-
 
     public function count(array $criteria = []): int
     {

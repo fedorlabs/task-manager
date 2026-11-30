@@ -23,11 +23,12 @@ class CreateTickRequest
     {
         $dto = new self();
         $dto->text = trim((string) ($data['text'] ?? ''));
-        if (array_key_exists('done', $data)) {
+        if (\array_key_exists('done', $data)) {
             $dto->doneProvided = true;
             $dto->done = self::parseBoolOrNull($data['done']);
         }
         $dto->taskId = self::parseIntOrInvalid($data['taskId'] ?? null);
+
         return $dto;
     }
 
@@ -38,18 +39,20 @@ class CreateTickRequest
 
     private static function parseIntOrInvalid(string|int|float|null $value): ?int
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
         $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated === false ? -1 : (int) $validated;
+
+        return false === $validated ? -1 : (int) $validated;
     }
 
     private static function parseBoolOrNull(string|int|float|bool|null $value): ?bool
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
+
         return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 }

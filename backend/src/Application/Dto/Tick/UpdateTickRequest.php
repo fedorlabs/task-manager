@@ -22,18 +22,19 @@ class UpdateTickRequest
     public static function fromArray(array $data): self
     {
         $dto = new self();
-        if (array_key_exists('text', $data)) {
+        if (\array_key_exists('text', $data)) {
             $dto->present['text'] = true;
             $dto->text = trim((string) $data['text']);
         }
-        if (array_key_exists('done', $data)) {
+        if (\array_key_exists('done', $data)) {
             $dto->present['done'] = true;
             $dto->done = self::parseBoolOrNull($data['done']);
         }
-        if (array_key_exists('taskId', $data)) {
+        if (\array_key_exists('taskId', $data)) {
             $dto->present['taskId'] = true;
             $dto->taskId = self::parseIntOrInvalid($data['taskId']);
         }
+
         return $dto;
     }
 
@@ -44,18 +45,20 @@ class UpdateTickRequest
 
     private static function parseIntOrInvalid(string|int|float|null $value): ?int
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
         $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated === false ? -1 : (int) $validated;
+
+        return false === $validated ? -1 : (int) $validated;
     }
 
     private static function parseBoolOrNull(string|int|float|bool|null $value): ?bool
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
+
         return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 }

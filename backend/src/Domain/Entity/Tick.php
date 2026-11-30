@@ -9,7 +9,9 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'ticks')]
+#[ORM\Table(name: 'ticks', indexes: [
+    new ORM\Index(name: 'idx_tick_task', columns: ['task_id']),
+])]
 #[OA\Schema(title: 'Tick', description: 'Подзадача (чекбокс)')]
 class Tick
 {
@@ -49,6 +51,7 @@ class Tick
     public function setText(string $text): self
     {
         $this->text = $text;
+
         return $this;
     }
 
@@ -60,6 +63,7 @@ class Tick
     public function setDone(bool $done): self
     {
         $this->done = $done;
+
         return $this;
     }
 
@@ -71,6 +75,7 @@ class Tick
     public function setTask(?Task $task): self
     {
         $this->task = $task;
+
         return $this;
     }
 }

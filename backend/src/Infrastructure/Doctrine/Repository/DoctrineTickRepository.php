@@ -7,7 +7,6 @@ namespace App\Infrastructure\Doctrine\Repository;
 use App\Domain\Entity\Tick;
 use App\Domain\Repository\TickRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use App\Infrastructure\Doctrine\Repository\RepositoryOrderTrait;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Tick> */
@@ -34,7 +33,12 @@ class DoctrineTickRepository extends ServiceEntityRepository implements TickRepo
     /** @return Tick[] */
     public function findByTaskId(int $taskId): array
     {
-        return $this->findBy(['task' => $taskId]);
+        return $this->createQueryBuilder('t')
+            ->leftJoin('t.task', 'task')->addSelect('task')
+            ->andWhere('task.id = :taskId')
+            ->setParameter('taskId', $taskId)
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return Tick[] */
@@ -42,9 +46,9 @@ class DoctrineTickRepository extends ServiceEntityRepository implements TickRepo
     {
         $qb = $this->createQueryBuilder('t');
 
-        if ($taskId !== null) {
+        if (null !== $taskId) {
             $qb
-                ->join('t.task', 'task')
+                ->leftJoin('t.task', 'task')->addSelect('task')
                 ->andWhere('task.id = :taskId')
                 ->setParameter('taskId', $taskId);
         }
@@ -72,16 +76,15 @@ class DoctrineTickRepository extends ServiceEntityRepository implements TickRepo
     {
         $qb = $this->createQueryBuilder('t')->select('COUNT(t.id)');
 
-        if ($taskId !== null) {
+        if (null !== $taskId) {
             $qb
-                ->join('t.task', 'task')
+                ->leftJoin('t.task', 'task')
                 ->andWhere('task.id = :taskId')
                 ->setParameter('taskId', $taskId);
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-
 
     public function save(Tick $tick): void
     {

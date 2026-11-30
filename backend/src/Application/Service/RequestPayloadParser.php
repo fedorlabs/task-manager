@@ -12,17 +12,18 @@ class RequestPayloadParser
     public function parse(Request $request): array
     {
         $content = $request->getContent();
-        if ($content === '') {
+        if ('' === $content) {
             return [];
         }
 
         $data = json_decode($content, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (JSON_ERROR_NONE !== json_last_error()) {
             throw new ValidationException('Invalid JSON payload');
         }
-        if (!is_array($data)) {
+        if (!\is_array($data)) {
             throw new ValidationException('Invalid JSON payload');
         }
+
         return $data;
     }
 }

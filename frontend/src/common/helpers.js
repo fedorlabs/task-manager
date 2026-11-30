@@ -1,5 +1,6 @@
 import { toRaw } from "vue";
 import {
+  API_BASE_URL,
   DAY_IN_MILLISEC,
   TAG_SEPARATOR,
   MONTH_IN_SEC,
@@ -7,6 +8,8 @@ import {
   DAY_IN_SEC,
   HOUR_IN_SEC,
   MINUTE_IN_SEC,
+  TIME_AGO_NOW,
+  TIME_AGO_UNSPECIFIED,
 } from "./constants";
 import timeStatuses from "./enums/timeStatuses";
 import taskStatuses from "./enums/taskStatuses";
@@ -120,7 +123,7 @@ export const getImage = (image) => {
 export const getTimeAgo = (date) => {
   // Checking if the date is in the correct format
   if (isNaN(Date.parse(date))) {
-    return "... no time specified ...";
+    return TIME_AGO_UNSPECIFIED;
   }
   const seconds = Math.floor((new Date() - Date.parse(date)) / 1000);
   function getFinalString(number, pronounce) {
@@ -167,7 +170,7 @@ export const getTimeAgo = (date) => {
     const pronounce = getPronounce(number, "minute", "minutes", "minutes");
     return getFinalString(number, pronounce);
   }
-  return "now";
+  return TIME_AGO_NOW;
 };
 
 /**
@@ -217,6 +220,6 @@ export const getPublicImage = (path) => {
   if (!path) {
     return "";
   }
-  const publicUrl = "/api";
+  const publicUrl = API_BASE_URL;
   return `${publicUrl}/${path}`;
 };

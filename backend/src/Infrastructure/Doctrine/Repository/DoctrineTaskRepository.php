@@ -8,7 +8,6 @@ use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
 use App\Domain\Repository\TaskRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use App\Infrastructure\Doctrine\Repository\RepositoryOrderTrait;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Task> */
@@ -47,9 +46,8 @@ class DoctrineTaskRepository extends ServiceEntityRepository implements TaskRepo
         ?string $sort,
         string $order,
         int $limit,
-        int $offset
-    ): array
-    {
+        int $offset,
+    ): array {
         $qb = $this->createQueryBuilder('t')
             ->leftJoin('t.column', 'c')
             ->addSelect('c')
@@ -61,20 +59,20 @@ class DoctrineTaskRepository extends ServiceEntityRepository implements TaskRepo
         if ($user) {
             $qb->andWhere('t.user = :user')->setParameter('user', $user);
         }
-        if ($columnId !== null) {
+        if (null !== $columnId) {
             $qb
                 ->andWhere('c.id = :columnId')
                 ->setParameter('columnId', $columnId);
         }
-        if ($statusId !== null) {
+        if (null !== $statusId) {
             $qb
                 ->andWhere('s.id = :statusId')
                 ->setParameter('statusId', $statusId);
         }
-        if ($q !== null) {
+        if (null !== $q) {
             $qb
                 ->andWhere('LOWER(t.title) LIKE :q OR LOWER(t.description) LIKE :q')
-                ->setParameter('q', '%' . mb_strtolower($q) . '%');
+                ->setParameter('q', '%'.mb_strtolower($q).'%');
         }
 
         $sortField = match ($sort) {
@@ -111,27 +109,26 @@ class DoctrineTaskRepository extends ServiceEntityRepository implements TaskRepo
         if ($user) {
             $qb->andWhere('t.user = :user')->setParameter('user', $user);
         }
-        if ($columnId !== null) {
+        if (null !== $columnId) {
             $qb
                 ->join('t.column', 'c')
                 ->andWhere('c.id = :columnId')
                 ->setParameter('columnId', $columnId);
         }
-        if ($statusId !== null) {
+        if (null !== $statusId) {
             $qb
                 ->join('t.status', 's')
                 ->andWhere('s.id = :statusId')
                 ->setParameter('statusId', $statusId);
         }
-        if ($q !== null) {
+        if (null !== $q) {
             $qb
                 ->andWhere('LOWER(t.title) LIKE :q OR LOWER(t.description) LIKE :q')
-                ->setParameter('q', '%' . mb_strtolower($q) . '%');
+                ->setParameter('q', '%'.mb_strtolower($q).'%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-
 
     public function save(Task $task): void
     {

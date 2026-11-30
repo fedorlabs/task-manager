@@ -51,6 +51,7 @@ class Column
     public function setTitle(string $title): self
     {
         $this->title = $title;
+
         return $this;
     }
 

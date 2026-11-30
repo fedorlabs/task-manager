@@ -31,6 +31,7 @@ class SignupRequest
         $dto->email = trim((string) ($data['email'] ?? ''));
         $dto->password = (string) ($data['password'] ?? '');
         $dto->avatar = isset($data['avatar']) ? (string) $data['avatar'] : null;
+
         return $dto;
     }
 }

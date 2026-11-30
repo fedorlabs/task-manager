@@ -8,6 +8,7 @@ use App\Domain\Entity\Column;
 use App\Domain\Entity\Status;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
+use DateTime;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -16,7 +17,8 @@ class AppFixtures extends Fixture
 {
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
-    ) {}
+    ) {
+    }
 
     public function load(ObjectManager $manager): void
     {
@@ -54,6 +56,7 @@ class AppFixtures extends Fixture
             $manager->persist($user);
             $users[] = $user;
         }
+
         return $users;
     }
 
@@ -68,6 +71,7 @@ class AppFixtures extends Fixture
             $manager->persist($column);
             $columns[] = $column;
         }
+
         return $columns;
     }
 
@@ -82,6 +86,7 @@ class AppFixtures extends Fixture
             $manager->persist($status);
             $statuses[] = $status;
         }
+
         return $statuses;
     }
 
@@ -95,13 +100,13 @@ class AppFixtures extends Fixture
 
         $sortOrderByColumn = [];
 
-        for ($i = 0; $i < $total; $i++) {
+        for ($i = 0; $i < $total; ++$i) {
             $task = new Task();
-            $task->setTitle('Task ' . ($i + 1));
-            $task->setDescription('Task description ' . ($i + 1));
+            $task->setTitle('Task '.($i + 1));
+            $task->setDescription('Task description '.($i + 1));
 
             $columnIdx = $i % 4 ? ($i % 4) - 1 : -1;
-            $column = $columnIdx >= 0 && $columnIdx < count($columns) ? $columns[$columnIdx] : null;
+            $column = $columnIdx >= 0 && $columnIdx < \count($columns) ? $columns[$columnIdx] : null;
             $task->setColumn($column);
 
             $columnKey = $column ? $column->getTitle() : 'null';
@@ -109,16 +114,16 @@ class AppFixtures extends Fixture
             $task->setSortOrder($sortOrderByColumn[$columnKey]);
 
             $statusIdx = $i % 3 ? ($i % 3) - 1 : -1;
-            $task->setStatus($statusIdx >= 0 && $statusIdx < count($statuses) ? $statuses[$statusIdx] : null);
+            $task->setStatus($statusIdx >= 0 && $statusIdx < \count($statuses) ? $statuses[$statusIdx] : null);
 
             $userIdx = $i % 8 ? $i % 8 : -1;
-            $task->setUser($userIdx >= 0 && $userIdx < count($users) ? $users[$userIdx] : null);
+            $task->setUser($userIdx >= 0 && $userIdx < \count($users) ? $users[$userIdx] : null);
 
-            $task->setDueDate($i > 16 ? new \DateTime() : null);
+            $task->setDueDate($i > 16 ? new DateTime() : null);
 
             $numTags = random_int(0, 4);
             $tags = [];
-            for ($j = 0; $j < $numTags; $j++) {
+            for ($j = 0; $j < $numTags; ++$j) {
                 $tags[] = $possibleTags[random_int(0, 4)];
             }
             $task->setTags(implode('#', $tags));
