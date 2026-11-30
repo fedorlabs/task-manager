@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:18-alpine
     env_file:
       - ./docker/.env
     environment:
@@ -36,7 +36,7 @@ services:
       JWT_PASSPHRASE: ${JWT_PASSPHRASE:-taskmanager}
 
   backend-nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     ports:
       - '3010:8000'
     volumes:
@@ -62,7 +62,7 @@ services:
       - /frontend/node_modules
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     env_file:
       - ./docker/.env
     ports:
