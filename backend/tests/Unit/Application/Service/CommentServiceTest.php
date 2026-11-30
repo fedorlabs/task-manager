@@ -8,6 +8,7 @@ use App\Application\Dto\Comment\CreateCommentRequest;
 use App\Application\Dto\Comment\UpdateCommentRequest;
 use App\Application\Dto\Query\CommentQuery;
 use App\Application\Service\CommentService;
+use App\Application\Service\UserFilterResolver;
 use App\Domain\Entity\Comment;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
@@ -32,6 +33,7 @@ final class CommentServiceTest extends TestCase
         $this->service = new CommentService(
             $this->commentRepository,
             $this->taskRepository,
+            new UserFilterResolver(),
         );
     }
 

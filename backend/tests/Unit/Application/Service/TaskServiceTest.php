@@ -8,6 +8,7 @@ use App\Application\Dto\Query\TaskQuery;
 use App\Application\Dto\Task\CreateTaskRequest;
 use App\Application\Dto\Task\UpdateTaskRequest;
 use App\Application\Service\TaskService;
+use App\Application\Service\UserFilterResolver;
 use App\Domain\Entity\Column;
 use App\Domain\Entity\Status;
 use App\Domain\Entity\Task;
@@ -37,6 +38,7 @@ final class TaskServiceTest extends TestCase
             $this->taskRepository,
             $this->columnRepository,
             $this->statusRepository,
+            new UserFilterResolver(),
         );
     }
 

@@ -8,6 +8,8 @@ use App\Domain\Entity\Column;
 use App\Domain\Entity\Status;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
+use DateTime;
+use DateTimeInterface;
 use PHPUnit\Framework\TestCase;
 
 final class TaskTest extends TestCase
@@ -67,7 +69,7 @@ final class TaskTest extends TestCase
     public function testSetDueDate(): void
     {
         $task = new Task();
-        $date = new \DateTime('2026-12-31');
+        $date = new DateTime('2026-12-31');
         $task->setDueDate($date);
 
         $this->assertSame($date, $task->getDueDate());
@@ -76,7 +78,7 @@ final class TaskTest extends TestCase
     public function testSetNullDueDate(): void
     {
         $task = new Task();
-        $task->setDueDate(new \DateTime());
+        $task->setDueDate(new DateTime());
         $task->setDueDate(null);
 
         $this->assertNull($task->getDueDate());
@@ -84,9 +86,9 @@ final class TaskTest extends TestCase
 
     public function testCreatedAtSetOnConstruct(): void
     {
-        $before = new \DateTime();
+        $before = new DateTime();
         $task = new Task();
-        $after = new \DateTime();
+        $after = new DateTime();
 
         $this->assertGreaterThanOrEqual($before, $task->getCreatedAt());
         $this->assertLessThanOrEqual($after, $task->getCreatedAt());
@@ -96,7 +98,7 @@ final class TaskTest extends TestCase
     {
         $task = new Task();
 
-        $this->assertInstanceOf(\DateTimeInterface::class, $task->getUpdatedAt());
+        $this->assertInstanceOf(DateTimeInterface::class, $task->getUpdatedAt());
     }
 
     public function testPreUpdateChangesUpdatedAt(): void

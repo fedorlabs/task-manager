@@ -10,6 +10,7 @@ use App\Domain\Exception\NotFoundException;
 use App\Domain\Exception\UnauthorizedException;
 use App\Domain\Exception\ValidationException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class DomainExceptionTest extends TestCase
 {
@@ -17,7 +18,7 @@ final class DomainExceptionTest extends TestCase
     {
         $exception = new DomainException('Test message', 500);
 
-        $this->assertInstanceOf(\RuntimeException::class, $exception);
+        $this->assertInstanceOf(RuntimeException::class, $exception);
         $this->assertSame('Test message', $exception->getMessage());
         $this->assertSame(500, $exception->getCode());
     }
