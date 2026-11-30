@@ -8,6 +8,7 @@ use App\Application\Dto\Query\StatusQuery;
 use App\Application\Dto\Status\CreateStatusRequest;
 use App\Application\Dto\Status\UpdateStatusRequest;
 use App\Domain\Entity\Status;
+use App\Domain\Enum\SortOrder;
 use App\Domain\Exception\NotFoundException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\StatusRepositoryInterface;
@@ -16,7 +17,8 @@ class StatusService
 {
     public function __construct(
         private readonly StatusRepositoryInterface $statusRepository,
-    ) {}
+    ) {
+    }
 
     /** @return Status[] */
     public function getAllStatuses(): array
@@ -27,7 +29,7 @@ class StatusService
     /** @return Status[] */
     public function getStatuses(StatusQuery $query): array
     {
-        return $this->statusRepository->findPaginated($query->limit, $query->offset, $query->sort, $query->order ?? 'asc');
+        return $this->statusRepository->findPaginated($query->limit, $query->offset, $query->sort, $query->order ?? SortOrder::ASC->value);
     }
 
     public function getStatusById(int $id): Status
@@ -36,6 +38,7 @@ class StatusService
         if (!$status) {
             throw new NotFoundException('Status not found');
         }
+
         return $status;
     }
 
@@ -49,6 +52,7 @@ class StatusService
         $status = new Status();
         $status->setName($dto->name);
         $this->statusRepository->save($status);
+
         return $status;
     }
 
@@ -56,12 +60,13 @@ class StatusService
     {
         $status = $this->getStatusById($id);
         if ($dto->isProvided('name')) {
-            if ($dto->name === null) {
+            if (null === $dto->name) {
                 throw new ValidationException('Name is required');
             }
             $status->setName($dto->name);
         }
         $this->statusRepository->save($status);
+
         return $status;
     }
 

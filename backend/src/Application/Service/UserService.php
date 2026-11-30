@@ -6,13 +6,15 @@ namespace App\Application\Service;
 
 use App\Application\Dto\Query\UserQuery;
 use App\Domain\Entity\User;
+use App\Domain\Enum\SortOrder;
 use App\Domain\Repository\UserRepositoryInterface;
 
 class UserService
 {
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
-    ) {}
+    ) {
+    }
 
     /** @return User[] */
     public function getAllUsers(): array
@@ -23,7 +25,7 @@ class UserService
     /** @return User[] */
     public function getUsers(UserQuery $query): array
     {
-        return $this->userRepository->findPaginated($query->limit, $query->offset, $query->sort, $query->order ?? 'asc');
+        return $this->userRepository->findPaginated($query->limit, $query->offset, $query->sort, $query->order ?? SortOrder::ASC->value);
     }
 
     public function getUserById(string $id): ?User

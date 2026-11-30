@@ -16,6 +16,7 @@ class CreateStatusRequest
     {
         $dto = new self();
         $dto->name = trim((string) ($data['name'] ?? ''));
+
         return $dto;
     }
 }

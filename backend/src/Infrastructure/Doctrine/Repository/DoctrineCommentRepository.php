@@ -8,7 +8,6 @@ use App\Domain\Entity\Comment;
 use App\Domain\Entity\User;
 use App\Domain\Repository\CommentRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use App\Infrastructure\Doctrine\Repository\RepositoryOrderTrait;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Comment> */
@@ -35,13 +34,25 @@ class DoctrineCommentRepository extends ServiceEntityRepository implements Comme
     /** @return Comment[] */
     public function findByTaskId(int $taskId): array
     {
-        return $this->findBy(['task' => $taskId]);
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.task', 't')->addSelect('t')
+            ->leftJoin('c.user', 'u')->addSelect('u')
+            ->andWhere('t.id = :taskId')
+            ->setParameter('taskId', $taskId)
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return Comment[] */
     public function findByUser(User $user): array
     {
-        return $this->findBy(['user' => $user]);
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.task', 't')->addSelect('t')
+            ->leftJoin('c.user', 'u')->addSelect('u')
+            ->andWhere('c.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return Comment[] */
@@ -52,24 +63,25 @@ class DoctrineCommentRepository extends ServiceEntityRepository implements Comme
         ?string $sort,
         string $order,
         int $limit,
-        int $offset
-    ): array
-    {
+        int $offset,
+    ): array {
         $qb = $this->createQueryBuilder('c');
 
         if ($user) {
             $qb->andWhere('c.user = :user')->setParameter('user', $user);
         }
-        if ($taskId !== null) {
+        if (null !== $taskId) {
             $qb
-                ->join('c.task', 't')
+                ->leftJoin('c.task', 't')->addSelect('t')
                 ->andWhere('t.id = :taskId')
                 ->setParameter('taskId', $taskId);
         }
-        if ($q !== null) {
+
+        $qb->leftJoin('c.user', 'u')->addSelect('u');
+        if (null !== $q) {
             $qb
                 ->andWhere('LOWER(c.text) LIKE :q')
-                ->setParameter('q', '%' . mb_strtolower($q) . '%');
+                ->setParameter('q', '%'.mb_strtolower($q).'%');
         }
 
         $sortField = match ($sort) {
@@ -103,21 +115,20 @@ class DoctrineCommentRepository extends ServiceEntityRepository implements Comme
         if ($user) {
             $qb->andWhere('c.user = :user')->setParameter('user', $user);
         }
-        if ($taskId !== null) {
+        if (null !== $taskId) {
             $qb
-                ->join('c.task', 't')
+                ->leftJoin('c.task', 't')
                 ->andWhere('t.id = :taskId')
                 ->setParameter('taskId', $taskId);
         }
-        if ($q !== null) {
+        if (null !== $q) {
             $qb
                 ->andWhere('LOWER(c.text) LIKE :q')
-                ->setParameter('q', '%' . mb_strtolower($q) . '%');
+                ->setParameter('q', '%'.mb_strtolower($q).'%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-
 
     public function save(Comment $comment): void
     {

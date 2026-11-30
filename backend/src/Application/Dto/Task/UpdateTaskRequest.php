@@ -52,42 +52,43 @@ class UpdateTaskRequest
     public static function fromArray(array $data): self
     {
         $dto = new self();
-        if (array_key_exists(self::FIELD_TITLE, $data)) {
+        if (\array_key_exists(self::FIELD_TITLE, $data)) {
             $dto->present[self::FIELD_TITLE] = true;
             $dto->title = trim((string) $data[self::FIELD_TITLE]);
         }
-        if (array_key_exists(self::FIELD_DESCRIPTION, $data)) {
+        if (\array_key_exists(self::FIELD_DESCRIPTION, $data)) {
             $dto->present[self::FIELD_DESCRIPTION] = true;
             $dto->description = isset($data[self::FIELD_DESCRIPTION]) ? (string) $data[self::FIELD_DESCRIPTION] : null;
         }
-        if (array_key_exists(self::FIELD_SORT_ORDER, $data)) {
+        if (\array_key_exists(self::FIELD_SORT_ORDER, $data)) {
             $dto->present[self::FIELD_SORT_ORDER] = true;
             $dto->sortOrder = self::parseIntOrInvalid($data[self::FIELD_SORT_ORDER]);
         }
-        if (array_key_exists(self::FIELD_DUE_DATE, $data)) {
+        if (\array_key_exists(self::FIELD_DUE_DATE, $data)) {
             $dto->present[self::FIELD_DUE_DATE] = true;
             $dto->dueDate = isset($data[self::FIELD_DUE_DATE]) ? (string) $data[self::FIELD_DUE_DATE] : null;
         }
-        if (array_key_exists(self::FIELD_URL, $data)) {
+        if (\array_key_exists(self::FIELD_URL, $data)) {
             $dto->present[self::FIELD_URL] = true;
             $dto->url = isset($data[self::FIELD_URL]) ? (string) $data[self::FIELD_URL] : null;
         }
-        if (array_key_exists(self::FIELD_URL_DESCRIPTION, $data)) {
+        if (\array_key_exists(self::FIELD_URL_DESCRIPTION, $data)) {
             $dto->present[self::FIELD_URL_DESCRIPTION] = true;
             $dto->urlDescription = isset($data[self::FIELD_URL_DESCRIPTION]) ? (string) $data[self::FIELD_URL_DESCRIPTION] : null;
         }
-        if (array_key_exists(self::FIELD_TAGS, $data)) {
+        if (\array_key_exists(self::FIELD_TAGS, $data)) {
             $dto->present[self::FIELD_TAGS] = true;
             $dto->tags = isset($data[self::FIELD_TAGS]) ? (string) $data[self::FIELD_TAGS] : null;
         }
-        if (array_key_exists(self::FIELD_COLUMN_ID, $data)) {
+        if (\array_key_exists(self::FIELD_COLUMN_ID, $data)) {
             $dto->present[self::FIELD_COLUMN_ID] = true;
             $dto->columnId = self::parseIntOrInvalid($data[self::FIELD_COLUMN_ID]);
         }
-        if (array_key_exists(self::FIELD_STATUS_ID, $data)) {
+        if (\array_key_exists(self::FIELD_STATUS_ID, $data)) {
             $dto->present[self::FIELD_STATUS_ID] = true;
             $dto->statusId = self::parseIntOrInvalid($data[self::FIELD_STATUS_ID]);
         }
+
         return $dto;
     }
 
@@ -98,10 +99,11 @@ class UpdateTaskRequest
 
     private static function parseIntOrInvalid(string|int|float|null $value): ?int
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
         $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated === false ? -1 : (int) $validated;
+
+        return false === $validated ? -1 : (int) $validated;
     }
 }

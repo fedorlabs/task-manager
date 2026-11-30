@@ -20,15 +20,17 @@ class CreateCommentRequest
         $dto = new self();
         $dto->text = trim((string) ($data['text'] ?? ''));
         $dto->taskId = self::parseIntOrInvalid($data['taskId'] ?? null);
+
         return $dto;
     }
 
     private static function parseIntOrInvalid(string|int|float|null $value): ?int
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return null;
         }
         $validated = filter_var($value, FILTER_VALIDATE_INT);
-        return $validated === false ? -1 : (int) $validated;
+
+        return false === $validated ? -1 : (int) $validated;
     }
 }

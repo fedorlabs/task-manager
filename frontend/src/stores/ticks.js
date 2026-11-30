@@ -22,26 +22,32 @@ export const useTicksStore = defineStore("ticks", {
     },
 
     async addTick(tick) {
-      const newTick = await ticksService.createTick(tick);
-      this.ticks = [...this.ticks, newTick];
-      return newTick;
+      return withLoading(this, async () => {
+        const newTick = await ticksService.createTick(tick);
+        this.ticks = [...this.ticks, newTick];
+        return newTick;
+      });
     },
 
     async updateTick(tick) {
-      await ticksService.updateTick(tick);
-      const index = this.ticks.findIndex(({ id }) => id === tick.id);
-      if (index !== -1) {
-        this.ticks = [
-          ...this.ticks.slice(0, index),
-          tick,
-          ...this.ticks.slice(index + 1),
-        ];
-      }
+      return withLoading(this, async () => {
+        await ticksService.updateTick(tick);
+        const index = this.ticks.findIndex(({ id }) => id === tick.id);
+        if (index !== -1) {
+          this.ticks = [
+            ...this.ticks.slice(0, index),
+            tick,
+            ...this.ticks.slice(index + 1),
+          ];
+        }
+      });
     },
 
     async deleteTick(id) {
-      await ticksService.deleteTick(id);
-      this.ticks = this.ticks.filter((tick) => tick.id !== id);
+      return withLoading(this, async () => {
+        await ticksService.deleteTick(id);
+        this.ticks = this.ticks.filter((tick) => tick.id !== id);
+      });
     },
   },
 });

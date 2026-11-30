@@ -8,6 +8,6 @@ trait RepositoryOrderTrait
 {
     private function normalizeOrder(string $order): string
     {
-        return strtolower($order) === 'desc' ? 'DESC' : 'ASC';
+        return 'desc' === strtolower($order) ? 'DESC' : 'ASC';
     }
 }

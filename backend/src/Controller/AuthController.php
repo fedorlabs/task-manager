@@ -10,6 +10,7 @@ use App\Application\Service\RequestPayloadParser;
 use App\Application\Service\RequestValidator;
 use App\Domain\Entity\User;
 use OpenApi\Attributes as OA;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,11 +22,14 @@ use Symfony\Component\Serializer\SerializerInterface;
 class AuthController extends ApiController
 {
     public function __construct(
+        Security $security,
         private readonly AuthService $authService,
         private readonly RequestValidator $validator,
         private readonly RequestPayloadParser $payloadParser,
         private readonly SerializerInterface $serializer,
-    ) {}
+    ) {
+        parent::__construct($security);
+    }
 
     #[Route('/login', name: 'api_login', methods: ['POST'])]
     #[OA\Post(
@@ -38,8 +42,8 @@ class AuthController extends ApiController
                 properties: [
                     new OA\Property(property: 'email', type: 'string', example: 'user@example.com'),
                     new OA\Property(property: 'password', type: 'string', example: 'password123'),
-                ]
-            )
+                ],
+            ),
         ),
         responses: [
             new OA\Response(response: 200, description: 'Успешный вход', content: new OA\JsonContent(properties: [
@@ -50,7 +54,7 @@ class AuthController extends ApiController
                 new OA\Property(property: 'avatar', type: 'string', nullable: true),
             ])),
             new OA\Response(response: 400, description: 'Неверные учетные данные'),
-        ]
+        ],
     )]
     public function login(#[CurrentUser] ?User $user): JsonResponse
     {
@@ -73,8 +77,8 @@ class AuthController extends ApiController
                     new OA\Property(property: 'name', type: 'string', example: 'John Doe'),
                     new OA\Property(property: 'email', type: 'string', example: 'john@example.com'),
                     new OA\Property(property: 'password', type: 'string', example: 'password123'),
-                ]
-            )
+                ],
+            ),
         ),
         responses: [
             new OA\Response(response: 200, description: 'Пользователь создан', content: new OA\JsonContent(properties: [
@@ -85,7 +89,7 @@ class AuthController extends ApiController
                 new OA\Property(property: 'avatar', type: 'string', nullable: true),
             ])),
             new OA\Response(response: 400, description: 'Ошибка валидации'),
-        ]
+        ],
     )]
     public function signup(Request $request): JsonResponse
     {
@@ -111,7 +115,7 @@ class AuthController extends ApiController
                 new OA\Property(property: 'avatar', type: 'string', nullable: true),
             ])),
             new OA\Response(response: 401, description: 'Не авторизован'),
-        ]
+        ],
     )]
     public function whoAmI(): JsonResponse
     {
@@ -125,7 +129,7 @@ class AuthController extends ApiController
         security: [['Bearer' => []]],
         responses: [
             new OA\Response(response: 204, description: 'Успешный выход'),
-        ]
+        ],
     )]
     public function logout(): JsonResponse
     {

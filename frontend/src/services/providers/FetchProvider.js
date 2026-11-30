@@ -37,7 +37,7 @@ export default class FetchProvider {
       if (error.message) {
         throw error;
       }
-      throw new Error("Network error");
+      throw new Error("Network error", { cause: error });
     }
   }
 

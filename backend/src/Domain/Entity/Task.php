@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use DateTime;
+use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -12,7 +14,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'tasks')]
+#[ORM\Table(name: 'tasks', indexes: [
+    new ORM\Index(name: 'idx_task_column', columns: ['column_id']),
+    new ORM\Index(name: 'idx_task_status', columns: ['status_id']),
+    new ORM\Index(name: 'idx_task_user', columns: ['user_id']),
+])]
 #[ORM\HasLifecycleCallbacks]
 #[OA\Schema(title: 'Task', description: 'Задача')]
 class Task
@@ -42,7 +48,7 @@ class Task
     #[ORM\Column(type: 'datetime', nullable: true)]
     #[Groups(['task:read', 'comment:read', 'tick:read'])]
     #[OA\Property(description: 'Срок выполнения', format: 'date-time', nullable: true)]
-    private ?\DateTimeInterface $dueDate = null;
+    private ?DateTimeInterface $dueDate = null;
 
     #[ORM\Column(type: 'string', length: 500, nullable: true)]
     #[Groups(['task:read', 'comment:read', 'tick:read'])]
@@ -62,12 +68,12 @@ class Task
     #[ORM\Column(type: 'datetime')]
     #[Groups(['task:read', 'comment:read', 'tick:read'])]
     #[OA\Property(description: 'Дата создания', format: 'date-time')]
-    private \DateTimeInterface $createdAt;
+    private DateTimeInterface $createdAt;
 
     #[ORM\Column(type: 'datetime')]
     #[Groups(['task:read', 'comment:read', 'tick:read'])]
     #[OA\Property(description: 'Дата обновления', format: 'date-time')]
-    private \DateTimeInterface $updatedAt;
+    private DateTimeInterface $updatedAt;
 
     #[ORM\ManyToOne(targetEntity: Column::class, inversedBy: 'tasks')]
     #[ORM\JoinColumn(name: 'column_id', nullable: true, onDelete: 'SET NULL')]
@@ -88,19 +94,19 @@ class Task
     private ?User $user = null;
 
     /** @var Collection<int, Comment> */
-    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'task', cascade: ['remove'])]
+    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'task')]
     #[Ignore]
     private Collection $comments;
 
     /** @var Collection<int, Tick> */
-    #[ORM\OneToMany(targetEntity: Tick::class, mappedBy: 'task', cascade: ['remove'])]
+    #[ORM\OneToMany(targetEntity: Tick::class, mappedBy: 'task')]
     #[Ignore]
     private Collection $ticks;
 
     public function __construct()
     {
-        $this->createdAt = new \DateTime();
-        $this->updatedAt = new \DateTime();
+        $this->createdAt = new DateTime();
+        $this->updatedAt = new DateTime();
         $this->comments = new ArrayCollection();
         $this->ticks = new ArrayCollection();
     }
@@ -108,7 +114,7 @@ class Task
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updatedAt = new \DateTime();
+        $this->updatedAt = new DateTime();
     }
 
     public function getId(): ?int
@@ -124,6 +130,7 @@ class Task
     public function setTitle(string $title): self
     {
         $this->title = $title;
+
         return $this;
     }
 
@@ -135,6 +142,7 @@ class Task
     public function setDescription(?string $description): self
     {
         $this->description = $description;
+
         return $this;
     }
 
@@ -146,17 +154,19 @@ class Task
     public function setSortOrder(int $sortOrder): self
     {
         $this->sortOrder = $sortOrder;
+
         return $this;
     }
 
-    public function getDueDate(): ?\DateTimeInterface
+    public function getDueDate(): ?DateTimeInterface
     {
         return $this->dueDate;
     }
 
-    public function setDueDate(?\DateTimeInterface $dueDate): self
+    public function setDueDate(?DateTimeInterface $dueDate): self
     {
         $this->dueDate = $dueDate;
+
         return $this;
     }
 
@@ -168,6 +178,7 @@ class Task
     public function setUrl(?string $url): self
     {
         $this->url = $url;
+
         return $this;
     }
 
@@ -179,6 +190,7 @@ class Task
     public function setUrlDescription(?string $urlDescription): self
     {
         $this->urlDescription = $urlDescription;
+
         return $this;
     }
 
@@ -190,15 +202,16 @@ class Task
     public function setTags(?string $tags): self
     {
         $this->tags = $tags;
+
         return $this;
     }
 
-    public function getCreatedAt(): \DateTimeInterface
+    public function getCreatedAt(): DateTimeInterface
     {
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): \DateTimeInterface
+    public function getUpdatedAt(): DateTimeInterface
     {
         return $this->updatedAt;
     }
@@ -211,6 +224,7 @@ class Task
     public function setColumn(?Column $column): self
     {
         $this->column = $column;
+
         return $this;
     }
 
@@ -222,6 +236,7 @@ class Task
     public function setStatus(?Status $status): self
     {
         $this->status = $status;
+
         return $this;
     }
 
@@ -233,6 +248,7 @@ class Task
     public function setUser(?User $user): self
     {
         $this->user = $user;
+
         return $this;
     }
 

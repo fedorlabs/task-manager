@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Infrastructure\Serializer;
 use App\Domain\Entity\User;
 use App\Infrastructure\Serializer\UserNormalizer;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 final class UserNormalizerTest extends TestCase
@@ -42,7 +43,7 @@ final class UserNormalizerTest extends TestCase
     {
         $user = new User();
         $this->assertTrue($this->normalizer->supportsNormalization($user));
-        $this->assertFalse($this->normalizer->supportsNormalization(new \stdClass()));
+        $this->assertFalse($this->normalizer->supportsNormalization(new stdClass()));
     }
 
     public function testGetSupportedTypes(): void

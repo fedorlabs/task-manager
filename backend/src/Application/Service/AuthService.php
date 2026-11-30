@@ -16,7 +16,8 @@ class AuthService
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
         private readonly UserPasswordHasherInterface $passwordHasher,
-    ) {}
+    ) {
+    }
 
     public function register(SignupRequest $dto): User
     {
@@ -43,6 +44,7 @@ class AuthService
         if (!$user) {
             throw new NotFoundException('User not found');
         }
+
         return $user;
     }
 }

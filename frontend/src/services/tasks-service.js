@@ -5,6 +5,8 @@ import taskStatuses from "@/common/enums/taskStatuses";
 import { getTimeStatus } from "@/common/helpers";
 
 const BASE_URL = "/api/tasks";
+export const UTC_SUFFIX = "Z";
+export const TIMEZONE_OFFSET = "+00:00";
 
 class TasksService extends HttpClient {
   createRequest(task) {
@@ -13,7 +15,9 @@ class TasksService extends HttpClient {
     const { ticks, comments, status, timeStatus, user, ...request } = task;
     // Normalize dueDate format for Symfony validator (convert Z to +00:00)
     if (request.dueDate instanceof Date) {
-      request.dueDate = request.dueDate.toISOString().replace("Z", "+00:00");
+      request.dueDate = request.dueDate
+        .toISOString()
+        .replace(UTC_SUFFIX, TIMEZONE_OFFSET);
     }
     return request;
   }
@@ -42,8 +46,10 @@ class TasksService extends HttpClient {
   }
 
   async updateTask(task) {
-    await this.put(`/${task.id}`, { data: this.createRequest(task) });
-    return this.normalizeTask(task);
+    const response = await this.put(`/${task.id}`, {
+      data: this.createRequest(task),
+    });
+    return this.normalizeTask(response);
   }
 
   async deleteTask(id) {

@@ -9,11 +9,15 @@ use App\Application\Dto\Task\CreateTaskRequest;
 use App\Application\Dto\Task\UpdateTaskRequest;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
+use App\Domain\Enum\SortOrder;
 use App\Domain\Exception\NotFoundException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\ColumnRepositoryInterface;
 use App\Domain\Repository\StatusRepositoryInterface;
 use App\Domain\Repository\TaskRepositoryInterface;
+use DateTime;
+use DateTimeInterface;
+use Exception;
 
 class TaskService
 {
@@ -21,28 +25,31 @@ class TaskService
         private readonly TaskRepositoryInterface $taskRepository,
         private readonly ColumnRepositoryInterface $columnRepository,
         private readonly StatusRepositoryInterface $statusRepository,
-    ) {}
+        private readonly UserFilterResolver $userFilterResolver,
+    ) {
+    }
 
     /** @return Task[] */
     public function getTasksForUser(User $user, TaskQuery $query): array
     {
-        if ($query->columnId !== null && !$this->columnRepository->findById($query->columnId)) {
+        if (null !== $query->columnId && !$this->columnRepository->findById($query->columnId)) {
             throw new ValidationException('Column not found');
         }
-        if ($query->statusId !== null && !$this->statusRepository->findById($query->statusId)) {
+        if (null !== $query->statusId && !$this->statusRepository->findById($query->statusId)) {
             throw new ValidationException('Status not found');
         }
 
-        $userFilter = $user->isAdmin() ? null : $user;
+        $userFilter = $this->userFilterResolver->resolve($user);
+
         return $this->taskRepository->findByFilters(
             $userFilter,
             $query->columnId,
             $query->statusId,
             $query->q,
             $query->sort,
-            $query->order ?? 'asc',
+            $query->order ?? SortOrder::ASC->value,
             $query->limit,
-            $query->offset
+            $query->offset,
         );
     }
 
@@ -52,24 +59,26 @@ class TaskService
         if (!$task) {
             throw new NotFoundException('Task not found');
         }
+
         return $task;
     }
 
     public function getTaskCountForUser(User $user, TaskQuery $query): int
     {
-        if ($query->columnId !== null && !$this->columnRepository->findById($query->columnId)) {
+        if (null !== $query->columnId && !$this->columnRepository->findById($query->columnId)) {
             throw new ValidationException('Column not found');
         }
-        if ($query->statusId !== null && !$this->statusRepository->findById($query->statusId)) {
+        if (null !== $query->statusId && !$this->statusRepository->findById($query->statusId)) {
             throw new ValidationException('Status not found');
         }
 
-        $userFilter = $user->isAdmin() ? null : $user;
+        $userFilter = $this->userFilterResolver->resolve($user);
+
         return $this->taskRepository->countByFilters(
             $userFilter,
             $query->columnId,
             $query->statusId,
-            $query->q
+            $query->q,
         );
     }
 
@@ -78,6 +87,7 @@ class TaskService
         $task = new Task();
         $this->hydrateForCreate($task, $dto, $user);
         $this->taskRepository->save($task);
+
         return $task;
     }
 
@@ -85,6 +95,7 @@ class TaskService
     {
         $this->hydrateForUpdate($task, $dto);
         $this->taskRepository->save($task);
+
         return $task;
     }
 
@@ -98,28 +109,28 @@ class TaskService
         $task->setTitle($dto->title);
         $task->setUser($user);
 
-        if ($dto->description !== null) {
+        if (null !== $dto->description) {
             $task->setDescription($dto->description);
         }
-        if ($dto->sortOrder !== null) {
+        if (null !== $dto->sortOrder) {
             $task->setSortOrder($dto->sortOrder);
         }
-        if ($dto->dueDate !== null) {
+        if (null !== $dto->dueDate) {
             $task->setDueDate($this->parseDateOrFail($dto->dueDate));
         }
-        if ($dto->url !== null) {
+        if (null !== $dto->url) {
             $task->setUrl($dto->url);
         }
-        if ($dto->urlDescription !== null) {
+        if (null !== $dto->urlDescription) {
             $task->setUrlDescription($dto->urlDescription);
         }
-        if ($dto->tags !== null) {
+        if (null !== $dto->tags) {
             $task->setTags($dto->tags);
         }
-        if ($dto->columnId !== null) {
+        if (null !== $dto->columnId) {
             $this->setColumnOnTask($task, $dto->columnId);
         }
-        if ($dto->statusId !== null) {
+        if (null !== $dto->statusId) {
             $this->setStatusOnTask($task, $dto->statusId);
         }
     }
@@ -127,7 +138,7 @@ class TaskService
     private function hydrateForUpdate(Task $task, UpdateTaskRequest $dto): void
     {
         if ($dto->isProvided(UpdateTaskRequest::FIELD_TITLE)) {
-            if ($dto->title === null) {
+            if (null === $dto->title) {
                 throw new ValidationException('Title is required');
             }
             $task->setTitle($dto->title);
@@ -135,11 +146,11 @@ class TaskService
         if ($dto->isProvided(UpdateTaskRequest::FIELD_DESCRIPTION)) {
             $task->setDescription($dto->description);
         }
-        if ($dto->isProvided(UpdateTaskRequest::FIELD_SORT_ORDER) && $dto->sortOrder !== null) {
+        if ($dto->isProvided(UpdateTaskRequest::FIELD_SORT_ORDER) && null !== $dto->sortOrder) {
             $task->setSortOrder($dto->sortOrder);
         }
         if ($dto->isProvided(UpdateTaskRequest::FIELD_DUE_DATE)) {
-            $task->setDueDate($dto->dueDate !== null ? $this->parseDateOrFail($dto->dueDate) : null);
+            $task->setDueDate(null !== $dto->dueDate ? $this->parseDateOrFail($dto->dueDate) : null);
         }
         if ($dto->isProvided(UpdateTaskRequest::FIELD_URL)) {
             $task->setUrl($dto->url);
@@ -151,14 +162,14 @@ class TaskService
             $task->setTags($dto->tags);
         }
         if ($dto->isProvided(UpdateTaskRequest::FIELD_COLUMN_ID)) {
-            if ($dto->columnId === null) {
+            if (null === $dto->columnId) {
                 $task->setColumn(null);
             } else {
                 $this->setColumnOnTask($task, $dto->columnId);
             }
         }
         if ($dto->isProvided(UpdateTaskRequest::FIELD_STATUS_ID)) {
-            if ($dto->statusId === null) {
+            if (null === $dto->statusId) {
                 $task->setStatus(null);
             } else {
                 $this->setStatusOnTask($task, $dto->statusId);
@@ -168,7 +179,7 @@ class TaskService
 
     private function setColumnOnTask(Task $task, int $columnId): void
     {
-        if ($columnId === -1) {
+        if (-1 === $columnId) {
             throw new ValidationException('Column id must be an integer');
         }
         $column = $this->columnRepository->findById($columnId);
@@ -180,7 +191,7 @@ class TaskService
 
     private function setStatusOnTask(Task $task, int $statusId): void
     {
-        if ($statusId === -1) {
+        if (-1 === $statusId) {
             throw new ValidationException('Status id must be an integer');
         }
         $status = $this->statusRepository->findById($statusId);
@@ -190,11 +201,11 @@ class TaskService
         $task->setStatus($status);
     }
 
-    private function parseDateOrFail(string $value): ?\DateTimeInterface
+    private function parseDateOrFail(string $value): ?DateTimeInterface
     {
         try {
-            return new \DateTime($value);
-        } catch (\Exception) {
+            return new DateTime($value);
+        } catch (Exception) {
             throw new ValidationException('Invalid dueDate format');
         }
     }

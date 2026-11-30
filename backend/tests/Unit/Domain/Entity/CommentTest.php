@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain\Entity;
 use App\Domain\Entity\Comment;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\User;
+use DateTimeInterface;
 use PHPUnit\Framework\TestCase;
 
 final class CommentTest extends TestCase
@@ -30,7 +31,7 @@ final class CommentTest extends TestCase
     {
         $comment = new Comment();
 
-        $this->assertInstanceOf(\DateTimeInterface::class, $comment->getCreatedAt());
+        $this->assertInstanceOf(DateTimeInterface::class, $comment->getCreatedAt());
     }
 
     public function testPreUpdateChangesUpdatedAt(): void

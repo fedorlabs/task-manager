@@ -29,23 +29,26 @@ class ColumnQuery
         $dto->offset = $resolver->getOffset($request);
         $dto->sort = self::normalizeString($request->query->get('sort'));
         $dto->order = self::normalizeOrder($request->query->get('order'), $dto->sort);
+
         return $dto;
     }
 
     private static function normalizeString(string|int|float|null $value): ?string
     {
-        if ($value === null) {
+        if (null === $value) {
             return null;
         }
         $value = trim((string) $value);
-        return $value === '' ? null : $value;
+
+        return '' === $value ? null : $value;
     }
 
     private static function normalizeOrder(string|int|float|null $value, ?string $sort): ?string
     {
-        if ($value === null || $value === '') {
+        if (null === $value || '' === $value) {
             return $sort ? 'asc' : null;
         }
+
         return strtolower((string) $value);
     }
 }

@@ -10,13 +10,14 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 class RequestValidator
 {
     public function __construct(
-        private readonly ValidatorInterface $validator
-    ) {}
+        private readonly ValidatorInterface $validator,
+    ) {
+    }
 
     public function validate(object $dto): void
     {
         $violations = $this->validator->validate($dto);
-        if (count($violations) === 0) {
+        if (0 === \count($violations)) {
             return;
         }
 

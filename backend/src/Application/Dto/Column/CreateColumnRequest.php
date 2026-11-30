@@ -16,6 +16,7 @@ class CreateColumnRequest
     {
         $dto = new self();
         $dto->title = trim((string) ($data['title'] ?? ''));
+
         return $dto;
     }
 }

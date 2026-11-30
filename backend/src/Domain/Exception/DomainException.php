@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Exception;
 
-class DomainException extends \RuntimeException
+use RuntimeException;
+
+class DomainException extends RuntimeException
 {
 }

@@ -9,6 +9,7 @@ use App\Application\Service\QueryParamResolver;
 use App\Application\Service\RequestValidator;
 use App\Application\Service\UserService;
 use OpenApi\Attributes as OA;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,11 +19,14 @@ use Symfony\Component\Serializer\SerializerInterface;
 class UserController extends ApiController
 {
     public function __construct(
+        Security $security,
         private readonly UserService $userService,
         private readonly QueryParamResolver $queryParams,
         private readonly RequestValidator $validator,
         private readonly SerializerInterface $serializer,
-    ) {}
+    ) {
+        parent::__construct($security);
+    }
 
     #[Route('/users', name: 'api_users_list', methods: ['GET'])]
     #[OA\Get(
@@ -38,7 +42,7 @@ class UserController extends ApiController
         responses: [
             new OA\Response(response: 200, description: 'Список пользователей'),
             new OA\Response(response: 401, description: 'Не авторизован'),
-        ]
+        ],
     )]
     public function list(Request $request): JsonResponse
     {
